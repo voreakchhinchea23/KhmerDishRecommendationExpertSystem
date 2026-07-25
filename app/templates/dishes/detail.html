@@ -1,0 +1,152 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ dish.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2"><i class="fa-solid fa-bowl-food text-primary"></i> {{ dish.name }}</h1>
+    
+    <div>
+      <a href="{{ url_for('tbl_dish.index') }}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </a>
+      
+      {% if current_user.is_authenticated %}
+        {% if current_user.has_permission('dish.update') %}
+        <a href="{{ url_for('tbl_dish.edit', dish_id=dish.id) }}" class="btn btn-warning">
+          <i class="fa-solid fa-pencil"></i> Edit
+        </a>
+        {% endif %}
+        
+        {% if current_user.has_permission('dish.delete') %}
+        <a href="{{ url_for('tbl_dish.delete', dish_id=dish.id) }}" class="btn btn-danger">
+          <i class="fa-solid fa-trash"></i> Delete
+        </a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Left Column: Image & Ingredients -->
+    <div class="col-lg-4 mb-4">
+      <!-- Dish Image -->
+      {% if dish.image_filename %}
+      <div class="card shadow-sm mb-4">
+        <img 
+          src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" 
+          alt="{{ dish.name }}" 
+          class="card-img-top"
+          style="height: 300px; object-fit: cover;"
+        >
+      </div>
+      {% else %}
+      <div class="card shadow-sm mb-4">
+        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+          <div class="text-center">
+            <i class="fa-solid fa-bowl-food fa-4x text-muted mb-2"></i>
+            <p class="text-muted">No image</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Ingredients -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fa-solid fa-list"></i> គ្រឿងផ្សំ</h5>
+        </div>
+        <div class="card-body">
+          {% if dish.ingredients.count() > 0 %}
+          <ul class="list-group list-group-flush">
+            {% for ing in dish.ingredients %}
+            <li class="list-group-item px-0">
+              <i class="fa-solid fa-circle-check text-success me-2"></i>
+              {{ ing.name }}
+              {% if ing.category %}
+                <span class="badge bg-light text-dark ms-2">{{ ing.category.name }}</span>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-muted mb-0">No ingredients listed.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Description & Recipe -->
+    <div class="col-lg-8">
+      <!-- Description -->
+      {% if dish.description %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title text-muted mb-3">អំពីម្ហូបនេះ</h5>
+          <p class="lead mb-0">{{ dish.description }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recipe Instructions -->
+      {% if dish.recipe %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fa-solid fa-book-open"></i> របៀបធ្វើ</h5>
+        </div>
+        <div class="card-body">
+          {% if dish.recipe.recipe_text %}
+          <div class="bg-light p-3 rounded" style="line-height: 1.8;">
+            {{ dish.recipe.recipe_text|replace('\n', '<br>')|safe }}
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">No instructions available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Tips -->
+      {% if dish.recipe.tips %}
+      <div class="alert alert-info shadow-sm">
+        <h6 class="alert-heading mb-2">
+          <i class="fa-solid fa-lightbulb"></i> Tips
+        </h6>
+        <p class="mb-0">{{ dish.recipe.tips }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Warnings -->
+      {% if dish.recipe.warnings %}
+      <div class="alert alert-warning shadow-sm">
+        <h6 class="alert-heading mb-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Important
+        </h6>
+        <p class="mb-0">{{ dish.recipe.warnings }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Notes -->
+      {% if dish.recipe.notes %}
+      <div class="alert alert-secondary shadow-sm">
+        <h6 class="alert-heading mb-2">
+          <i class="fa-solid fa-note-sticky"></i> Notes
+        </h6>
+        <p class="mb-0">{{ dish.recipe.notes }}</p>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+          <i class="fa-solid fa-book-open fa-3x text-muted mb-3"></i>
+          <p class="text-muted mb-0">No recipe available yet.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}
