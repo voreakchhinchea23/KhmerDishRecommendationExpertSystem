@@ -1,124 +1,112 @@
-<form method="POST" enctype="multipart/form-data">
+<form method="POST" enctype="multipart/form-data" id="dishEditorForm" class="dish-editor-form">
   {{ form.hidden_tag() }}
 
-  <div class="mb-3">
-    {{ form.name.label(class="form-label") }} {{ form.name(class="form-control")
-    }} {% for e in form.name.errors %}
-    <div class="text-danger small">{{ e }}</div>
-    {% endfor %}
-  </div>
+  <div class="editor-main">
+    <section class="editor-card">
+      <div class="editor-section-title">
+        <span>១</span><div><h2>ព័ត៌មានមុខម្ហូប</h2><p>ឈ្មោះ រូបភាព និងការពិពណ៌នាខ្លី</p></div>
+      </div>
+      <div class="editor-field">
+        <label for="{{ form.name.id }}">ឈ្មោះមុខម្ហូប <em>*</em></label>
+        {{ form.name(class="form-control editor-control", placeholder="ឧ. គុយទាវឆាសាច់ជ្រូក") }}
+        {% for e in form.name.errors %}<div class="field-error"><i class="fa-solid fa-circle-exclamation"></i> {{ e }}</div>{% endfor %}
+      </div>
+      <div class="editor-field">
+        <label for="{{ form.description.id }}">ការពិពណ៌នាខ្លី</label>
+        {{ form.description(class="form-control editor-control", rows=3, placeholder="ពិពណ៌នាអំពីរសជាតិ ឬលក្ខណៈពិសេសរបស់មុខម្ហូប...") }}
+        <small>ជួយឱ្យអ្នកប្រើស្គាល់មុខម្ហូបនេះបានកាន់តែច្បាស់។</small>
+        {% for e in form.description.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="editor-field">
+        <label for="{{ form.image.id }}">រូបភាពមុខម្ហូប</label>
+        <label class="image-upload-zone" for="{{ form.image.id }}">
+          <div class="image-preview" id="dishImagePreview"
+               {% if dish and dish.image_filename %}style="background-image:url('{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}')"{% endif %}>
+            <span><i class="fa-solid fa-cloud-arrow-up"></i><strong>{% if dish and dish.image_filename %}ប្តូររូបភាព{% else %}ជ្រើសរើសរូបភាព{% endif %}</strong><small>JPG, PNG ឬ GIF</small></span>
+          </div>
+          {{ form.image(class="visually-hidden", accept="image/jpeg,image/png,image/gif") }}
+        </label>
+        <div id="imageFileName" class="image-file-name">{% if dish and dish.image_filename %}រូបភាពបច្ចុប្បន្ន: {{ dish.image_filename }}{% endif %}</div>
+        {% for e in form.image.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+    </section>
 
-  <div class="mb-3">
-    {{ form.description.label(class="form-label") }} {{
-    form.description(class="form-control") }} {% for e in
-    form.description.errors %}
-    <div class="text-danger small">{{ e }}</div>
-    {% endfor %}
-  </div>
-
-  <div class="mb-4">
-    <label class="form-label">{{ form.ingredients.label.text }}</label>
-
-    {% set grouped = grouped_ingredients %} {% if grouped %} {% for cat, items
-    in grouped.items() %}
-    <div class="border rounded p-3 mb-4 shadow-sm">
-      <div class="fw-bold mb-3 text-primary">
-        {{ cat }} ({{ items|length }})
+    <section class="editor-card">
+      <div class="editor-section-title">
+        <span>២</span><div><h2>ជ្រើសរើសគ្រឿងផ្សំ</h2><p>ជ្រើសគ្រឿងផ្សំទាំងអស់ដែលត្រូវប្រើ</p></div>
+      </div>
+      <div class="editor-ingredient-tools">
+        <label><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="editorIngredientSearch" placeholder="ស្វែងរកគ្រឿងផ្សំ..."></label>
+        <div class="editor-selected-count"><strong id="editorSelectedCount">0</strong> បានជ្រើស</div>
+      </div>
+      <div class="editor-selected-list" id="editorSelectedList">
+        <span id="editorSelectedEmpty">មិនទាន់បានជ្រើសគ្រឿងផ្សំ</span>
       </div>
 
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-        {% for ing in items %}
-        <div class="col">
-          <div class="form-check">
-            <input
-              type="checkbox"
-              class="form-check-input"
-              id="ing_{{ ing.id }}"
-              name="{{ form.ingredients.name }}"
-              value="{{ ing.id }}"
-              {%
-              if
-              form.ingredients.data
-              and
-              ing.id
-              in
-              form.ingredients.data
-              %}checked{%
-              endif
-              %}
-            />
-            <label class="form-check-label" for="ing_{{ ing.id }}">
-              {{ ing.name }}
+      <div id="editorIngredientGroups">
+      {% if grouped_ingredients %}
+        {% for cat, items in grouped_ingredients.items() %}
+        <div class="editor-ingredient-group">
+          <h3>{{ cat }} <span>{{ items|length }}</span></h3>
+          <div class="editor-ingredient-grid">
+            {% for ing in items %}
+            <label class="editor-ingredient" data-name="{{ ing.name|lower }}">
+              <input type="checkbox" name="{{ form.ingredients.name }}" value="{{ ing.id }}" data-label="{{ ing.name }}"
+                     {% if form.ingredients.data and ing.id in form.ingredients.data %}checked{% endif %}>
+              <span class="editor-check"><i class="fa-solid fa-check"></i></span>
+              <span>{{ ing.name }}</span>
             </label>
+            {% endfor %}
           </div>
         </div>
         {% endfor %}
+      {% else %}
+        <div class="editor-empty">មិនទាន់មានគ្រឿងផ្សំក្នុងប្រព័ន្ធ។</div>
+      {% endif %}
       </div>
+      {% for e in form.ingredients.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+    </section>
+
+    <section class="editor-card">
+      <div class="editor-section-title">
+        <span>៣</span><div><h2>របៀបធ្វើ</h2><p>សរសេរមួយជំហានក្នុងមួយបន្ទាត់ ដើម្បីងាយអាន</p></div>
+      </div>
+      <div class="recipe-writing-tip">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div><strong>វិធីសរសេរដែលណែនាំ</strong><p>ចុច Enter បន្ទាប់ពីជំហាននីមួយៗ។ ទំព័រមុខម្ហូបនឹងបង្ហាញជាលេខរៀងដោយស្វ័យប្រវត្តិ។</p></div>
+      </div>
+      <div class="editor-field">
+        <div class="field-label-row"><label for="{{ form.recipe_text.id }}">ជំហានចម្អិន <em>*</em></label><span><strong id="recipeStepCount">0</strong> ជំហាន</span></div>
+        {{ form.recipe_text(class="form-control editor-control recipe-editor", rows=12, placeholder="រៀបចំ និងលាងគ្រឿងផ្សំឱ្យស្អាត។\nដាំខ្ទះឱ្យក្តៅ រួចដាក់គ្រឿងផ្សំចូល។\nភ្លក់រសជាតិ និងរៀបដាក់ចាន។") }}
+        {% for e in form.recipe_text.errors %}<div class="field-error"><i class="fa-solid fa-circle-exclamation"></i> {{ e }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="editor-card">
+      <div class="editor-section-title">
+        <span>៤</span><div><h2>ព័ត៌មានបន្ថែម</h2><p>គន្លឹះ ការប្រុងប្រយ័ត្ន និងកំណត់ចំណាំ</p></div>
+      </div>
+      <div class="editor-fields-grid">
+        <div class="editor-field"><label for="{{ form.tips.id }}"><i class="fa-solid fa-lightbulb text-success"></i> គន្លឹះ</label>{{ form.tips(class="form-control editor-control", rows=4, placeholder="គន្លឹះដើម្បីឱ្យម្ហូបកាន់តែឆ្ងាញ់...") }}</div>
+        <div class="editor-field"><label for="{{ form.warnings.id }}"><i class="fa-solid fa-triangle-exclamation text-warning"></i> ការប្រុងប្រយ័ត្ន</label>{{ form.warnings(class="form-control editor-control", rows=4, placeholder="អ្វីដែលអ្នកចម្អិនគួរប្រុងប្រយ័ត្ន...") }}</div>
+      </div>
+      <div class="editor-field"><label for="{{ form.notes.id }}"><i class="fa-solid fa-note-sticky text-secondary"></i> កំណត់ចំណាំ</label>{{ form.notes(class="form-control editor-control", rows=3, placeholder="ព័ត៌មានផ្សេងៗ...") }}</div>
+    </section>
+  </div>
+
+  <aside class="editor-sidebar">
+    <div class="editor-save-card">
+      <span class="save-icon"><i class="fa-solid fa-floppy-disk"></i></span>
+      <h2>{% if dish %}រក្សាទុកការកែប្រែ{% else %}បង្កើតមុខម្ហូប{% endif %}</h2>
+      <p>សូមពិនិត្យព័ត៌មានម្តងទៀត មុនពេលរក្សាទុក។</p>
+      <div class="editor-field compact">
+        <label for="{{ form.confidence.id }}">កម្រិតទំនុកចិត្ត</label>
+        <div class="confidence-input">{{ form.confidence(class="form-control editor-control", min="0", max="1", step="0.05") }}<span>0 – 1</span></div>
+        <small>តម្លៃណែនាំ: 0.80</small>
+        {% for e in form.confidence.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="editor-submit") }}
+      <a href="{% if dish %}{{ url_for('tbl_dish.detail', dish_id=dish.id) }}{% else %}{{ url_for('tbl_dish.index') }}{% endif %}" class="editor-cancel">បោះបង់</a>
     </div>
-    {% endfor %} {% else %}
-    <p class="text-muted small">
-      No ingredients available yet. Please add some first.
-    </p>
-    {% endif %} {% for e in form.ingredients.errors %}
-    <div class="text-danger small mt-2">{{ e }}</div>
-    {% endfor %}
-  </div>
-
-  <div class="mb-3">
-    {{ form.confidence.label(class="form-label") }} {{
-    form.confidence(class="form-control") }}
-    <small class="text-muted"
-      >How confident are you that these ingredients make this dish? (default
-      80%)</small
-    >
-    {% for e in form.confidence.errors %}
-    <div class="text-danger small">{{ e }}</div>
-    {% endfor %}
-  </div>
-
-  <div class="mb-3">
-    {{ form.recipe_text.label(class="form-label") }} {{
-    form.recipe_text(class="form-control", rows=10) }} {% for e in
-    form.recipe_text.errors %}
-    <div class="text-danger small">{{ e }}</div>
-    {% endfor %}
-  </div>
-
-  <div class="mb-3">
-    {{ form.tips.label(class="form-label") }} {{ form.tips(class="form-control",
-    rows=4) }}
-  </div>
-
-  <div class="mb-3">
-    {{ form.warnings.label(class="form-label") }} {{
-    form.warnings(class="form-control", rows=4) }}
-  </div>
-
-  <div class="mb-3">
-    {{ form.notes.label(class="form-label") }} {{
-    form.notes(class="form-control", rows=4) }}
-  </div>
-
-  <div class="mb-3">
-    {{ form.image.label(class="form-label") }} {{
-    form.image(class="form-control") }} {% if dish and dish.image_filename %}
-    <div class="mt-2">
-      <img
-        src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}"
-        alt="Current"
-        style="max-height: 200px"
-      />
-      <small>Current image</small>
-    </div>
-    {% endif %} {% for e in form.image.errors %}
-    <div class="text-danger small">{{ e }}</div>
-    {% endfor %}
-  </div>
-
-  <div class="mt-4">
-    {{ form.submit(class="btn btn-primary") }}
-    <a href="{{ url_for('tbl_dish.index') }}" class="btn btn-outline-secondary"
-      >Cancel</a
-    >
-  </div>
+  </aside>
 </form>

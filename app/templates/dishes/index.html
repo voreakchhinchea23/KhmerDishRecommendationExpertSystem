@@ -1,96 +1,81 @@
 {% extends "layouts/base.html" %}
-{% block title %}Khmer Dishes{% endblock %}
+{% block title %}មុខម្ហូបខ្មែរ{% endblock %}
+{% block body_class %}dishes-page{% endblock %}
 
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="h3 mb-0"><i class="fa-solid fa-bowl-food"></i> Khmer Dishes</h1>
-  
-  {% if current_user.is_authenticated and current_user.has_permission(perm.DISH_CREATE)%}
-  <a href="{{ url_for('tbl_dish.create') }}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Create New Dish
+<section class="catalog-header">
+  <div>
+    <span class="step-label"><i class="fa-solid fa-bowl-rice"></i> ម្ហូបប្រពៃណីខ្មែរ</span>
+    <h1>ស្វែងរកមុខម្ហូបដែលអ្នកចូលចិត្ត</h1>
+    <p>ស្វែងយល់ពីគ្រឿងផ្សំ និងរបៀបចម្អិនមុខម្ហូបខ្មែរជាជំហានៗ។</p>
+  </div>
+  {% if current_user.is_authenticated and current_user.has_permission(perm.DISH_CREATE) %}
+  <a href="{{ url_for('tbl_dish.create') }}" class="catalog-create">
+    <i class="fa-solid fa-plus"></i> បន្ថែមមុខម្ហូប
   </a>
   {% endif %}
-</div>
+</section>
 
 {% if dishes %}
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+<div class="catalog-toolbar">
+  <label class="catalog-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" id="dishSearch" placeholder="ស្វែងរកឈ្មោះ ឬគ្រឿងផ្សំ..." autocomplete="off">
+  </label>
+  <span id="dishCount">{{ dishes|length }} មុខម្ហូប</span>
+</div>
+
+<div class="dish-catalog-grid" id="dishCatalog">
   {% for dish in dishes %}
-  <div class="col">
-    <div class="card h-100 shadow-sm border-0">
+  <article class="catalog-card" data-search="{{ dish.name|lower }} {% for ing in dish.ingredients %}{{ ing.name|lower }} {% endfor %}">
+    <a class="catalog-image" href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}">
       {% if dish.image_filename %}
-      <img 
-        src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" 
-        class="card-img-top" 
-        alt="{{ dish.name }}" 
-        style="height: 200px; object-fit: cover;"
-      >
+      <img src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" alt="{{ dish.name }}">
       {% else %}
-      <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-        <i class="fa-solid fa-bowl-food fa-3x text-muted"></i>
-      </div>
+      <span class="catalog-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
       {% endif %}
-      
-      <div class="card-body">
-        <h5 class="card-title">
-          <a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}" class="text-decoration-none text-dark">
-            {{ dish.name }}
-          </a>
-        </h5>
-        
-        <p class="card-text small">
-          <strong>គ្រឿងផ្សំ:</strong>
-          {% if dish.ingredients.count() > 0 %}
-            {% for ing in dish.ingredients[:4] %}
-              {{ ing.name }}{% if not loop.last %}, {% endif %}
-            {% endfor %}
-            {% if dish.ingredients.count() > 4 %}...{% endif %}
-          {% else %}
-            None
-          {% endif %}
-        </p>
+      <span class="ingredient-total"><i class="fa-solid fa-leaf"></i> {{ dish.ingredients.count() }} គ្រឿង</span>
+    </a>
+    <div class="catalog-content">
+      <h2><a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}">{{ dish.name }}</a></h2>
+      <div class="catalog-ingredients">
+        {% for ing in dish.ingredients[:4] %}
+        <span>{{ ing.name }}</span>
+        {% endfor %}
+        {% if dish.ingredients.count() > 4 %}
+        <span class="more-ingredients">+{{ dish.ingredients.count() - 4 }}</span>
+        {% endif %}
       </div>
-      
-      <div class="card-footer bg-white border-0 text-end">
-        <a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}" class="btn btn-sm btn-outline-primary">
-          <i class="fa-solid fa-eye"></i> View
+      <div class="catalog-footer">
+        <a class="view-recipe" href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}">
+          មើលរបៀបធ្វើ <i class="fa-solid fa-arrow-right"></i>
         </a>
-        
-        <!-- EDIT & DELETE buttons -->
-        {% if current_user.is_authenticated %}
+        {% if current_user.is_authenticated and (current_user.has_permission(perm.DISH_UPDATE) or current_user.has_permission(perm.DISH_DELETE)) %}
+        <div class="catalog-admin-actions">
           {% if current_user.has_permission(perm.DISH_UPDATE) %}
-          <a href="{{ url_for('tbl_dish.edit', dish_id=dish.id) }}" 
-             class="btn btn-sm btn-outline-warning" 
-             title="Edit">
-            <i class="fa-solid fa-pencil"></i>
-          </a>
-          
+          <a href="{{ url_for('tbl_dish.edit', dish_id=dish.id) }}" title="កែប្រែ"><i class="fa-solid fa-pencil"></i></a>
           {% endif %}
-          
           {% if current_user.has_permission(perm.DISH_DELETE) %}
-            <a href="{{ url_for('tbl_dish.delete', dish_id=dish.id) }}" 
-             class="btn btn-sm btn-outline-danger" 
-             title="Delete">
-            <i class="fa-solid fa-trash"></i>
-          </a>
+          <a class="delete-action" href="{{ url_for('tbl_dish.delete', dish_id=dish.id) }}" title="លុប"><i class="fa-solid fa-trash"></i></a>
           {% endif %}
-           
+        </div>
         {% endif %}
       </div>
     </div>
-  </div>
+  </article>
   {% endfor %}
 </div>
 
+<div class="catalog-empty-search" id="dishSearchEmpty" hidden>
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <h3>រកមិនឃើញមុខម្ហូបនេះទេ</h3>
+  <p>សាកល្បងស្វែងរកដោយឈ្មោះមុខម្ហូប ឬគ្រឿងផ្សំផ្សេងទៀត។</p>
+</div>
 {% else %}
-<div class="alert alert-info text-center">
-  <p>No dishes found yet.</p>
-  {% if current_user.is_authenticated and current_user.has_permission(perm.DISH_CREATE) %}
-  <a href="{{ url_for('tbl_dish.create') }}" class="btn btn-primary">
-    Create the first dish
-  </a>
-  {% endif %}
+<div class="catalog-empty-search">
+  <i class="fa-solid fa-bowl-food"></i>
+  <h3>មិនទាន់មានមុខម្ហូប</h3>
+  <p>មុខម្ហូបដែលបានបញ្ចូលនឹងបង្ហាញនៅទីនេះ។</p>
 </div>
 {% endif %}
-
 {% endblock %}

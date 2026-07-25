@@ -1,112 +1,164 @@
 {% extends "layouts/base.html" %}
 {% block title %}Khmer Dish Expert System{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block main_class %}container-fluid p-0{% endblock %}
 
 {% block content %}
-<style>
-    
-</style>
-
-<div class="container py-5">
-    <div class="text-center mb-5">
-        <h1 class="fw-bold"><i class="fa-solid fa-bowl-food text-primary"></i> Khmer Dish Expert System</h1>
-        <p class="lead text-muted">ជ្រើសរើសគ្រឿងផ្សំដែលអ្នកមាន ប្រព័ន្ធនឹងណែនាំមុខម្ហូបដែលទំនងជាត្រូវគ្នាបំផុត។</p>
-    </div>
-
-    <form method="POST">
-        {{ form.hidden_tag() }}
-
-        {% for cat, items in grouped_ingredients.items() %}
-        <div class="ingredient-section mb-4 shadow-sm">
-            <h5 class="section-title">
-                {% if cat == 'សាច់' %}🥩{% elif cat == 'បន្លែ' %}🥬{% elif cat == 'ត្រី' %}🐟{% elif cat == 'ផ្លែឈើ'%}🍇{% else %}🧂{% endif %} {{ cat }}
-            </h5>
-            <div class="ingredient-grid">
-                {% for ing in items %}
-                <label class="ingredient-item" for="ing_{{ ing.id }}">
-                    <input 
-                        type="checkbox" 
-                        id="ing_{{ ing.id }}"
-                        name="{{ form.ingredients.name }}" 
-                        value="{{ ing.id }}"
-                        {% if ing.id in selected_ids %}checked{% endif %}
-                    >
-                    <span>{{ ing.name }}</span>
-                </label>
-                {% endfor %}
+<section class="hero-section">
+    <div class="hero-orb hero-orb-one"></div>
+    <div class="hero-orb hero-orb-two"></div>
+    <div class="container position-relative">
+        <div class="hero-copy">
+            <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> មេចុងភៅឆ្លាតវៃរបស់អ្នក</span>
+            <h1>មានគ្រឿងផ្សំអ្វីខ្លះ?<br><span>យើងជួយរកមុខម្ហូបឱ្យ។</span></h1>
+            <p>ជ្រើសរើសគ្រឿងផ្សំដែលមាននៅផ្ទះ ហើយប្រព័ន្ធនឹងណែនាំមុខម្ហូបខ្មែរដែលស័ក្តិសមបំផុត។</p>
+            <div class="hero-steps" aria-label="របៀបប្រើប្រាស់">
+                <span><b>១</b> ជ្រើសគ្រឿងផ្សំ</span>
+                <i class="fa-solid fa-arrow-right"></i>
+                <span><b>២</b> ស្វែងរក</span>
+                <i class="fa-solid fa-arrow-right"></i>
+                <span><b>៣</b> ចាប់ផ្តើមចម្អិន</span>
             </div>
         </div>
-        {% endfor %}
+    </div>
+</section>
+
+<div class="container dashboard-workspace">
+    <form method="POST" id="ingredientForm">
+        {{ form.hidden_tag() }}
+
+        <div class="picker-layout" id="ingredientPicker">
+        <aside class="selection-panel" id="selectionPanel">
+            <div class="selection-heading">
+                <div>
+                    <span class="step-label">ជំហានទី ១</span>
+                    <h2>បានជ្រើសរើស</h2>
+                    <p id="selectionHint">គ្រឿងផ្សំរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។</p>
+                </div>
+                <div class="selection-count"><strong id="selectedCount">0</strong><span>/ 20</span></div>
+            </div>
+            <div id="selectedIngredients" class="selected-list" aria-live="polite">
+                <div class="empty-selection" id="emptySelection">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <span>មិនទាន់មានគ្រឿងផ្សំបានជ្រើស</span>
+                </div>
+            </div>
+            <div class="selection-actions">
+                <button type="button" id="clearSelections" class="btn-clear" disabled>
+                    <i class="fa-solid fa-rotate-left"></i> លុបការជ្រើសទាំងអស់
+                </button>
+                <button type="submit" id="findDishesButton" class="btn-find" disabled>
+                    <i class="fa-solid fa-magnifying-glass"></i> ស្វែងរកមុខម្ហូប
+                </button>
+            </div>
+        </aside>
+
+        <section class="ingredient-browser">
+            <div class="browser-heading">
+                <div>
+                    <span class="step-label">ជ្រើសរើសពីបញ្ជី</span>
+                    <h2>តើអ្នកមានអ្វីនៅក្នុងផ្ទះបាយ?</h2>
+                </div>
+                <label class="ingredient-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" id="ingredientSearch" placeholder="ស្វែងរកគ្រឿងផ្សំ..." autocomplete="off">
+                </label>
+            </div>
+
+            <div class="category-tabs" id="categoryTabs">
+                <button type="button" class="active" data-category="all">ទាំងអស់</button>
+                {% for cat in grouped_ingredients %}
+                <button type="button" data-category="category-{{ loop.index }}">{{ cat }}</button>
+                {% endfor %}
+            </div>
+
+            <div id="noSearchResults" class="no-search-results" hidden>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <p>រកមិនឃើញគ្រឿងផ្សំនេះទេ</p>
+            </div>
+
+            {% for cat, items in grouped_ingredients.items() %}
+            <div class="ingredient-section" data-category="category-{{ loop.index }}">
+                <h3 class="section-title">
+                    <span>{% if cat == 'សាច់' %}🥩{% elif cat == 'បន្លែ' %}🥬{% elif cat == 'ត្រី' %}🐟{% elif cat == 'ផ្លែឈើ'%}🍋{% else %}🧂{% endif %}</span>
+                    {{ cat }} <small>{{ items|length }} មុខ</small>
+                </h3>
+                <div class="ingredient-grid">
+                    {% for ing in items %}
+                    <label class="ingredient-item" for="ing_{{ ing.id }}" data-name="{{ ing.name|lower }}">
+                        <input type="checkbox" id="ing_{{ ing.id }}" name="{{ form.ingredients.name }}"
+                               value="{{ ing.id }}" data-label="{{ ing.name }}"
+                               {% if ing.id in selected_ids %}checked{% endif %}>
+                        <span class="ingredient-check"><i class="fa-solid fa-check"></i></span>
+                        <span class="ingredient-name">{{ ing.name }}</span>
+                        <span class="ingredient-add"><i class="fa-solid fa-plus"></i></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        </div>
 
         {% for e in form.ingredients.errors %}
-            <div class="text-danger small mt-2 text-center">{{ e }}</div>
+        <div class="alert alert-danger mt-3">{{ e }}</div>
         {% endfor %}
-
-        <div class="text-center mt-4">
-            <button type="submit" class="btn btn-primary btn-lg px-5 shadow">
-                <i class="fa-solid fa-magnifying-glass me-2"></i> ស្វែងរកមុខម្ហូប
-            </button>
-        </div>
     </form>
 
     {% if results %}
-    <hr class="my-5">
-    <h3 class="text-center mb-4">មុខម្ហូបដែលណែនាំសម្រាប់អ្នក</h3>
-    
-    <div class="row">
-        {% for dish, percentage, matched, total in results %}
-        <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card h-100 shadow dish-card">
-                {% if dish.image_filename %}
-                <img 
-                    src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" 
-                    class="card-img-top" 
-                    alt="{{ dish.name }}" 
-                    style="height: 200px; object-fit: cover;"
-                >
-                {% else %}
-                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                    <div class="text-center">
-                        <i class="fa-solid fa-utensils fa-3x text-muted mb-2"></i>
-                        <p class="text-muted small">No image</p>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <div class="card-body">
-                    <h5 class="card-title d-flex justify-content-between align-items-center mb-3">
-                        <span class="fw-bold text-dark">{{ dish.name }}</span>
-                        <span class="badge fs-6 
-                            {% if percentage >= 70 %}bg-success
-                            {% elif percentage >= 50 %}bg-info text-dark
-                            {% elif percentage >= 30 %}bg-warning text-dark
-                            {% else %}bg-secondary{% endif %}">
-                            {{ percentage }}%
-                        </span>
-                    </h5>
-
-                    <div class="progress mb-2" style="height: 8px;">
-                        <div class="progress-bar {% if percentage >= 70 %}bg-success{% elif percentage >= 50 %}bg-info{% else %}bg-warning{% endif %}" 
-                             role="progressbar" 
-                             style="width: {{ percentage }}%"></div>
-                    </div>
-                    <p class="small text-muted text-center mb-0">
-                        គ្រឿងផ្សំត្រូវគ្នា <strong>{{ matched }}</strong> ក្នុងចំណោម <strong>{{ total }}</strong> មុខ
-                    </p>
-                </div>
-
-                <div class="card-footer text-center bg-white border-0 pb-3">
-                    <a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}" class="btn btn-outline-primary w-100">
-                        មើលរបៀបធ្វើ
-                    </a>
-                </div>
+    <section class="results-section" id="results">
+        <div class="results-heading">
+            <div>
+                <span class="step-label">លទ្ធផលណែនាំ</span>
+                <h2>មុខម្ហូបដែលស័ក្តិសមសម្រាប់អ្នក</h2>
+                <p class="results-summary">
+                    យើងបានរកឃើញ <strong>{{ results|length }} មុខម្ហូប</strong>
+                    ពីគ្រឿងផ្សំ <strong>{{ selected_ids|length }} មុខ</strong> ដែលអ្នកបានជ្រើស។
+                </p>
+            </div>
+            <div class="results-controls">
+                <span class="result-total">{{ results|length }} មុខម្ហូប</span>
+                <button type="button" class="change-ingredients" data-scroll-to="ingredientPicker">
+                    <i class="fa-solid fa-sliders"></i> កែប្រែគ្រឿងផ្សំ
+                </button>
             </div>
         </div>
+        <div class="row g-4">
+        {% for dish, percentage, matched, total in results %}
+        <div class="col-md-6 col-lg-4">
+            <article class="dish-card">
+                <div class="dish-image">
+                {% if dish.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" alt="{{ dish.name }}">
+                {% else %}
+                <div class="dish-placeholder"><i class="fa-solid fa-bowl-food"></i></div>
+                {% endif %}
+                    <span class="match-badge"><strong>{{ percentage }}%</strong> ត្រូវគ្នា</span>
+                </div>
+                <div class="dish-content">
+                    <h3>{{ dish.name }}</h3>
+                    <div class="match-copy">
+                        <span>គ្រឿងផ្សំត្រូវគ្នា {{ matched }}/{{ total }}</span>
+                        <span>{{ percentage }}%</span>
+                    </div>
+                    <div class="match-progress"><span style="width: {{ percentage }}%"></span></div>
+                    <a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}">
+                        មើលរបៀបធ្វើ <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+        </div>
         {% endfor %}
-    </div>
-    {% elif request.method == "POST" %}
-    <div class="alert alert-info text-center mt-5 shadow-sm border-0">
-        <i class="fa-solid fa-circle-info me-2"></i>
-        គ្មានមុខម្ហូបណាដែលត្រូវគ្នាគ្រប់គ្រាន់។ សូមជ្រើសរើសគ្រឿងផ្សំផ្សេងទៀត។
+        </div>
+    </section>
+    {% elif request.method == "POST" and selected_ids %}
+    <div class="empty-results">
+        <i class="fa-solid fa-pot-food"></i>
+        <h3>មិនទាន់រកឃើញមុខម្ហូបដែលត្រូវគ្នា</h3>
+        <p>សាកល្បងបន្ថែម ឬប្តូរគ្រឿងផ្សំមួយចំនួន រួចស្វែងរកម្តងទៀត។</p>
+        <button type="button" class="change-ingredients mt-3" data-scroll-to="ingredientPicker">
+            <i class="fa-solid fa-sliders"></i> កែប្រែគ្រឿងផ្សំ
+        </button>
     </div>
     {% endif %}
 </div>

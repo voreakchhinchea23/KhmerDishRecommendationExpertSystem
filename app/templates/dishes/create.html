@@ -1,7 +1,15 @@
 {% extends "layouts/base.html" %}
-{% block title %}Create Dishes{% endblock  %}
+{% block title %}បន្ថែមមុខម្ហូប{% endblock %}
+{% block body_class %}dish-editor-page{% endblock %}
 
 {% block content %}
-    <h1 class="h3 mb-3"><i class="fa-solid fa-circle-plus"></i> Create Dishes</h1>
-    {% include "dishes/_form.html" %}
-{% endblock  %}
+<div class="editor-header">
+  <div>
+    <a href="{{ url_for('tbl_dish.index') }}" class="editor-back"><i class="fa-solid fa-arrow-left"></i> ត្រឡប់ទៅបញ្ជីមុខម្ហូប</a>
+    <span class="step-label">មុខម្ហូបថ្មី</span>
+    <h1>បន្ថែមមុខម្ហូបខ្មែរ</h1>
+    <p>បំពេញព័ត៌មាន គ្រឿងផ្សំ និងរបៀបធ្វើ ដើម្បីបន្ថែមមុខម្ហូបថ្មីទៅក្នុងប្រព័ន្ធ។</p>
+  </div>
+</div>
+{% include "dishes/_form.html" %}
+{% endblock %}

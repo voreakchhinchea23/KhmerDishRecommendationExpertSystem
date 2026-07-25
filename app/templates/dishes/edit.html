@@ -1,7 +1,15 @@
 {% extends "layouts/base.html" %}
-{% block title %}Edit Dish{% endblock  %}
+{% block title %}កែប្រែ {{ dish.name }}{% endblock %}
+{% block body_class %}dish-editor-page{% endblock %}
 
 {% block content %}
-    <h1 class="h3 mb-3"><i class="fa-solid fa-circle-plus"></i> Edit Dish</h1>
-    {% include "dishes/_form.html" %}
-{% endblock  %}
+<div class="editor-header">
+  <div>
+    <a href="{{ url_for('tbl_dish.detail', dish_id=dish.id) }}" class="editor-back"><i class="fa-solid fa-arrow-left"></i> ត្រឡប់ទៅមុខម្ហូប</a>
+    <span class="step-label">កែប្រែមុខម្ហូប</span>
+    <h1>{{ dish.name }}</h1>
+    <p>ធ្វើបច្ចុប្បន្នភាពព័ត៌មាន គ្រឿងផ្សំ ឬរបៀបចម្អិនមុខម្ហូបនេះ។</p>
+  </div>
+</div>
+{% include "dishes/_form.html" %}
+{% endblock %}

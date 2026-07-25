@@ -1,152 +1,100 @@
 {% extends "layouts/base.html" %}
 {% block title %}{{ dish.name }}{% endblock %}
+{% block body_class %}dish-detail-page{% endblock %}
 
 {% block content %}
+<nav class="dish-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('tbl_dish.index') }}"><i class="fa-solid fa-arrow-left"></i> មុខម្ហូបទាំងអស់</a>
+</nav>
 
-<div class="container py-4">
-  <!-- Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2"><i class="fa-solid fa-bowl-food text-primary"></i> {{ dish.name }}</h1>
-    
-    <div>
-      <a href="{{ url_for('tbl_dish.index') }}" class="btn btn-outline-secondary">
-        <i class="fa-solid fa-arrow-left"></i> Back
-      </a>
-      
-      {% if current_user.is_authenticated %}
-        {% if current_user.has_permission('dish.update') %}
-        <a href="{{ url_for('tbl_dish.edit', dish_id=dish.id) }}" class="btn btn-warning">
-          <i class="fa-solid fa-pencil"></i> Edit
-        </a>
-        {% endif %}
-        
-        {% if current_user.has_permission('dish.delete') %}
-        <a href="{{ url_for('tbl_dish.delete', dish_id=dish.id) }}" class="btn btn-danger">
-          <i class="fa-solid fa-trash"></i> Delete
-        </a>
-        {% endif %}
-      {% endif %}
-    </div>
+<article class="detail-hero">
+  <div class="detail-hero-image">
+    {% if dish.image_filename %}
+    <img src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" alt="{{ dish.name }}">
+    {% else %}
+    <div class="detail-placeholder"><i class="fa-solid fa-bowl-food"></i></div>
+    {% endif %}
   </div>
-
-  <div class="row">
-    <!-- Left Column: Image & Ingredients -->
-    <div class="col-lg-4 mb-4">
-      <!-- Dish Image -->
-      {% if dish.image_filename %}
-      <div class="card shadow-sm mb-4">
-        <img 
-          src="{{ url_for('static', filename='uploads/dishes/' + dish.image_filename) }}" 
-          alt="{{ dish.name }}" 
-          class="card-img-top"
-          style="height: 300px; object-fit: cover;"
-        >
-      </div>
-      {% else %}
-      <div class="card shadow-sm mb-4">
-        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
-          <div class="text-center">
-            <i class="fa-solid fa-bowl-food fa-4x text-muted mb-2"></i>
-            <p class="text-muted">No image</p>
-          </div>
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- Ingredients -->
-      <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-          <h5 class="mb-0"><i class="fa-solid fa-list"></i> គ្រឿងផ្សំ</h5>
-        </div>
-        <div class="card-body">
-          {% if dish.ingredients.count() > 0 %}
-          <ul class="list-group list-group-flush">
-            {% for ing in dish.ingredients %}
-            <li class="list-group-item px-0">
-              <i class="fa-solid fa-circle-check text-success me-2"></i>
-              {{ ing.name }}
-              {% if ing.category %}
-                <span class="badge bg-light text-dark ms-2">{{ ing.category.name }}</span>
-              {% endif %}
-            </li>
-            {% endfor %}
-          </ul>
-          {% else %}
-          <p class="text-muted mb-0">No ingredients listed.</p>
-          {% endif %}
-        </div>
-      </div>
+  <div class="detail-hero-copy">
+    <span class="step-label"><i class="fa-solid fa-utensils"></i> មុខម្ហូបខ្មែរ</span>
+    <h1>{{ dish.name }}</h1>
+    {% if dish.description %}
+    <p>{{ dish.description }}</p>
+    {% else %}
+    <p>ស្វែងយល់ពីគ្រឿងផ្សំ និងវិធីចម្អិនមុខម្ហូបនេះជាជំហានៗ។</p>
+    {% endif %}
+    <div class="dish-facts">
+      <span><i class="fa-solid fa-basket-shopping"></i><strong>{{ dish.ingredients.count() }}</strong> គ្រឿងផ្សំ</span>
+      <span><i class="fa-solid fa-list-ol"></i><strong>{{ recipe_steps|length }}</strong> ជំហាន</span>
     </div>
-
-    <!-- Right Column: Description & Recipe -->
-    <div class="col-lg-8">
-      <!-- Description -->
-      {% if dish.description %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-body">
-          <h5 class="card-title text-muted mb-3">អំពីម្ហូបនេះ</h5>
-          <p class="lead mb-0">{{ dish.description }}</p>
-        </div>
-      </div>
+    {% if current_user.is_authenticated and (current_user.has_permission(perm.DISH_UPDATE) or current_user.has_permission(perm.DISH_DELETE)) %}
+    <div class="detail-admin-actions">
+      {% if current_user.has_permission(perm.DISH_UPDATE) %}
+      <a href="{{ url_for('tbl_dish.edit', dish_id=dish.id) }}"><i class="fa-solid fa-pencil"></i> កែប្រែ</a>
       {% endif %}
+      {% if current_user.has_permission(perm.DISH_DELETE) %}
+      <a class="delete-action" href="{{ url_for('tbl_dish.delete', dish_id=dish.id) }}"><i class="fa-solid fa-trash"></i> លុប</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</article>
 
-      <!-- Recipe Instructions -->
-      {% if dish.recipe %}
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-success text-white">
-          <h5 class="mb-0"><i class="fa-solid fa-book-open"></i> របៀបធ្វើ</h5>
-        </div>
-        <div class="card-body">
-          {% if dish.recipe.recipe_text %}
-          <div class="bg-light p-3 rounded" style="line-height: 1.8;">
-            {{ dish.recipe.recipe_text|replace('\n', '<br>')|safe }}
-          </div>
-          {% else %}
-          <p class="text-muted mb-0">No instructions available.</p>
-          {% endif %}
-        </div>
-      </div>
+<div class="recipe-layout">
+  <aside class="recipe-ingredients">
+    <div class="recipe-section-heading">
+      <span class="heading-icon"><i class="fa-solid fa-basket-shopping"></i></span>
+      <div><span>ត្រៀមទុកជាមុន</span><h2>គ្រឿងផ្សំ</h2></div>
+    </div>
+    {% if dish.ingredients.count() > 0 %}
+    <ol class="ingredient-checklist">
+      {% for ing in dish.ingredients %}
+      <li>
+        <span class="ingredient-order">{{ loop.index }}</span>
+        <div><strong>{{ ing.name }}</strong>{% if ing.category %}<small>{{ ing.category.name }}</small>{% endif %}</div>
+        <i class="fa-regular fa-circle-check"></i>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="recipe-muted">មិនទាន់មានបញ្ជីគ្រឿងផ្សំ។</p>
+    {% endif %}
+  </aside>
 
-      <!-- Tips -->
+  <main class="recipe-instructions">
+    <div class="recipe-section-heading">
+      <span class="heading-icon warm"><i class="fa-solid fa-fire-burner"></i></span>
+      <div><span>ចាប់ផ្តើមចម្អិន</span><h2>របៀបធ្វើជាជំហានៗ</h2></div>
+    </div>
+    {% if recipe_steps %}
+    <ol class="cooking-steps">
+      {% for step in recipe_steps %}
+      <li>
+        <span class="step-number">{{ loop.index }}</span>
+        <div class="step-copy">
+          <small>ជំហានទី {{ loop.index }}</small>
+          <p>{{ step }}។</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="recipe-empty"><i class="fa-solid fa-book-open"></i><p>មិនទាន់មានរបៀបធ្វើសម្រាប់មុខម្ហូបនេះ។</p></div>
+    {% endif %}
+
+    {% if dish.recipe and (dish.recipe.tips or dish.recipe.warnings or dish.recipe.notes) %}
+    <div class="recipe-notes-grid">
       {% if dish.recipe.tips %}
-      <div class="alert alert-info shadow-sm">
-        <h6 class="alert-heading mb-2">
-          <i class="fa-solid fa-lightbulb"></i> Tips
-        </h6>
-        <p class="mb-0">{{ dish.recipe.tips }}</p>
-      </div>
+      <section class="recipe-note tip"><i class="fa-solid fa-lightbulb"></i><div><h3>គន្លឹះ</h3><p>{{ dish.recipe.tips }}</p></div></section>
       {% endif %}
-
-      <!-- Warnings -->
       {% if dish.recipe.warnings %}
-      <div class="alert alert-warning shadow-sm">
-        <h6 class="alert-heading mb-2">
-          <i class="fa-solid fa-triangle-exclamation"></i> Important
-        </h6>
-        <p class="mb-0">{{ dish.recipe.warnings }}</p>
-      </div>
+      <section class="recipe-note warning"><i class="fa-solid fa-triangle-exclamation"></i><div><h3>ចំណាំសំខាន់</h3><p>{{ dish.recipe.warnings }}</p></div></section>
       {% endif %}
-
-      <!-- Notes -->
       {% if dish.recipe.notes %}
-      <div class="alert alert-secondary shadow-sm">
-        <h6 class="alert-heading mb-2">
-          <i class="fa-solid fa-note-sticky"></i> Notes
-        </h6>
-        <p class="mb-0">{{ dish.recipe.notes }}</p>
-      </div>
-      {% endif %}
-
-      {% else %}
-      <div class="card shadow-sm">
-        <div class="card-body text-center py-5">
-          <i class="fa-solid fa-book-open fa-3x text-muted mb-3"></i>
-          <p class="text-muted mb-0">No recipe available yet.</p>
-        </div>
-      </div>
+      <section class="recipe-note"><i class="fa-solid fa-note-sticky"></i><div><h3>កំណត់ចំណាំ</h3><p>{{ dish.recipe.notes }}</p></div></section>
       {% endif %}
     </div>
-  </div>
+    {% endif %}
+  </main>
 </div>
-
 {% endblock %}

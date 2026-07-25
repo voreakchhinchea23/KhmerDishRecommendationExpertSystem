@@ -25,14 +25,15 @@
 
 </head>
 
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
   <!-- NAVBAR -->
-  <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-4">
-    <div class="container-fluid">
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
 
       <a class="navbar-brand text-white" href="{{ url_for('dashboard.index') }}">
-        <i class="fa-solid fa-utensils me-1"></i> Khmer Dish - Expert System
+        <span class="brand-mark"><i class="fa-solid fa-bowl-rice"></i></span>
+        <span>Khmer Dish <small>Expert System</small></span>
       </a>
 
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
@@ -128,7 +129,7 @@
   </nav>
 
   <!-- CONTENT -->
-  <main class="container">
+  <main class="{% block main_class %}container page-content{% endblock %}">
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
@@ -144,6 +145,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 
 </html>

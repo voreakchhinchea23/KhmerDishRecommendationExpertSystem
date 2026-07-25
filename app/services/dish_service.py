@@ -25,7 +25,8 @@ class DishService:
         """
         dish = DishTable(
             name=data["name"],
-            description=data.get("description") or ""
+            description=data.get("description") or "",
+            confidence=data.get("confidence", 0.8)
         )
         db.session.add(dish)
         db.session.flush()  # Get dish.id
@@ -68,6 +69,7 @@ class DishService:
         """
         dish.name = data["name"]
         dish.description = data.get("description") or ""
+        dish.confidence = data.get("confidence", dish.confidence)
 
         # Update recipe
         if dish.recipe:
